@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BOOST YOUR STATUS VIEWS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-50 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-blue-600 text-white p-6 shadow-md">
+    <h1 class="text-2xl font-bold text-center">BOOST YOUR STATUS VIEWS</h1>
+    <p class="text-center">Create and Download Contacts Easily</p>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto p-6">
+    <form method="post" class="space-y-4">
+  {% csrf_token %}
+
+  <!-- Name -->
+  <div>
+    <label for="id_name" class="block text-sm font-medium text-gray-700">Name</label>
+    {{ form.name }}
+    {% if form.name.errors %}
+      <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Phone -->
+  <div>
+    <label for="id_phone" class="block text-sm font-medium text-gray-700">Phone</label>
+    {{ form.phone }}
+    {% if form.phone.errors %}
+      <p class="text-red-600 text-sm mt-1">{{ form.phone.errors.0 }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Email -->
+  <div>
+    <label for="id_email" class="block text-sm font-medium text-gray-700">Email</label>
+    {{ form.email }}
+    {% if form.email.errors %}
+      <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Submit -->
+  <button type="submit"
+          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+    Add Contact
+  </button>
+</form>
+
+    <!-- Contact List -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+      <h2 class="text-xl font-semibold text-blue-600 mb-4">Contact List</h2>
+      <ul class="divide-y divide-gray-200">
+        {% for c in contacts %}
+          <li class="py-2 flex justify-between items-center">
+            <span>{{ c.name }} - {{ c.phone }} - {{ c.email }}</span>
+          </li>
+        {% empty %}
+          <li class="py-2 text-gray-500">No contacts yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Export Button -->
+    <div class="text-center">
+      <a href="{% url 'export_vcf' %}" 
+         class="inline-block bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 shadow">
+        Download All Contacts (.vcf)
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-blue-600 text-white text-center p-4 mt-8">
+    <p>📞 +250780564825 | 📍 Rwanda, Kigali, KN 84 St</p>
+    <p class="mt-2 text-sm">© 2025 ON TIME TECHNOLOGY. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>
