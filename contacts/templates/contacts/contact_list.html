@@ -1,85 +1,78 @@
+{% load widget_tweaks %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>BOOST YOUR STATUS VIEWS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
+  <title> VCF Contacts</title>
 <body class="bg-blue-50 min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="bg-blue-600 text-white p-6 shadow-md">
-    <h1 class="text-2xl font-bold text-center">BOOST YOUR STATUS VIEWS</h1>
+    <h1 class="text-2xl font-bold text-center">BOOST YOUR STATUS VIEWS </h1>
     <p class="text-center">Create and Download Contacts Easily</p>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-grow container mx-auto p-6">
-    <form method="post" class="space-y-4">
-  {% csrf_token %}
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-50 min-h-screen flex flex-col justify-between">
 
-  <!-- Name -->
-  <div>
-    <label for="id_name" class="block text-sm font-medium text-gray-700">Name</label>
-    {{ form.name }}
-    {% if form.name.errors %}
-      <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+  <div class="container mx-auto px-4 py-6">
+    <h1 class="text-3xl font-bold text-blue-600 mb-6">Add Contact</h1>
+
+    <!-- Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="mb-4 px-4 py-3 rounded-lg text-white 
+                    {% if message.tags == 'success' %} bg-green-500 
+                    {% elif message.tags == 'error' %} bg-red-500 
+                    {% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
     {% endif %}
-  </div>
 
-  <!-- Phone -->
-  <div>
-    <label for="id_phone" class="block text-sm font-medium text-gray-700">Phone</label>
-    {{ form.phone }}
-    {% if form.phone.errors %}
-      <p class="text-red-600 text-sm mt-1">{{ form.phone.errors.0 }}</p>
-    {% endif %}
-  </div>
-
-  <!-- Email -->
-  <div>
-    <label for="id_email" class="block text-sm font-medium text-gray-700">Email</label>
-    {{ form.email }}
-    {% if form.email.errors %}
-      <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
-    {% endif %}
-  </div>
-
-  <!-- Submit -->
-  <button type="submit"
-          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-    Add Contact
-  </button>
-</form>
+    <!-- Contact Form -->
+    <div class="bg-white shadow-lg rounded-xl p-6 mb-8">
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-gray-700 font-semibold">Name</label>
+          {{ form.name|add_class:"border rounded-md px-3 py-2 w-full" }}
+        </div>
+        <div>
+          <label class="block text-gray-700 font-semibold">Phone</label>
+          {{ form.phone|add_class:"border rounded-md px-3 py-2 w-full" }}
+        </div>
+        <div>
+          <label class="block text-gray-700 font-semibold">Email</label>
+          {{ form.email|add_class:"border rounded-md px-3 py-2 w-full" }}
+        </div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">Add Contact</button>
+      </form>
+    </div>
 
     <!-- Contact List -->
-    <div class="bg-white rounded-lg shadow p-6 mb-8">
-      <h2 class="text-xl font-semibold text-blue-600 mb-4">Contact List</h2>
-      <ul class="divide-y divide-gray-200">
-        {% for c in contacts %}
-          <li class="py-2 flex justify-between items-center">
-            <span>{{ c.name }} - {{ c.phone }} - {{ c.email }}</span>
-          </li>
-        {% empty %}
-          <li class="py-2 text-gray-500">No contacts yet.</li>
-        {% endfor %}
-      </ul>
-    </div>
+    <h2 class="text-2xl font-bold text-blue-600 mb-4">Contact List</h2>
+    <ul class="bg-white shadow-md rounded-xl p-4">
+      {% for contact in contacts %}
+        <li class="border-b py-2">{{ contact.name }} - {{ contact.phone }} - {{ contact.email }}</li>
+      {% empty %}
+        <li class="py-2">No contacts yet.</li>
+      {% endfor %}
+    </ul>
 
-    <!-- Export Button -->
-    <div class="text-center">
-      <a href="{% url 'export_vcf' %}" 
-         class="inline-block bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 shadow">
-        Download All Contacts (.vcf)
-      </a>
-    </div>
-  </main>
+    <!-- Download button (only for admin) -->
+    {% if user.is_authenticated and user.is_staff %}
+      <div class="mt-6">
+        <a href="{% url 'download_vcf' %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Download VCF</a>
+      </div>
+    {% endif %}
+  </div>
 
   <!-- Footer -->
-  <footer class="bg-blue-600 text-white text-center p-4 mt-8">
-    <p>📞 +250780564825 | 📍 Rwanda, Kigali, KN 84 St</p>
-    <p class="mt-2 text-sm">© 2025 ON TIME TECHNOLOGY. All Rights Reserved.</p>
+  <footer class="bg-blue-700 text-white text-center py-4 mt-10">
+    <p>📞 +250780564825 | 📍 Rwanda, Kigali KN 84st</p>
+    <p class="mt-2">&copy; ON TIME TECHNOLOGY</p>
   </footer>
-
 </body>
 </html>

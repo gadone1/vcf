@@ -18,13 +18,27 @@ class ContactForm(forms.ModelForm):
             }),
         }
 
+    from django import forms
+from .models import Contact
+import phonenumbers
+
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = Contact
+        fields = ["name", "phone", "email"]
+
     def clean_phone(self):
-        phone = self.cleaned_data["phone"]
+        phone = self.cleaned_data.get("phone")
+
+        # Try parsing the number with Rwanda as default region
         try:
-            parsed_number = phonenumbers.parse(phone, None)
-            if not phonenumbers.is_valid_number(parsed_number):
-                raise forms.ValidationError("❌ Invalid phone number.")
-            phone = phonenumbers.format_number(parsed_number, phonenumbers.PhoneNumberFormat.E164)
-        except Exception:
-            raise forms.ValidationError("❌ Invalid phone number format.")
-        return phone
+            parsed_number = phonenumbers.parse(phone, "RW")  # RW = Rwanda
+        except phonenumbers.NumberParseException:
+            raise forms.ValidationError("Invalid phone number format.")
+
+        # Check if it's a valid phone number
+        if not phonenumbers.is_valid_number(parsed_number):
+            raise forms.ValidationError("This phone number is not valid.")
+
+        # Return in international format (e.g., +250788123456)
+        return phonenumbers.format_number(parsed_number, phonenumbers.PhoneNumberFormat.E164)
