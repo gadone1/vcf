@@ -3,76 +3,123 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title> VCF Contacts</title>
-<body class="bg-blue-50 min-h-screen flex flex-col">
+  <title>VCF Contacts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-blue-50 min-h-screen flex flex-col justify-between">
 
   <!-- Header -->
   <header class="bg-blue-600 text-white p-6 shadow-md">
-    <h1 class="text-2xl font-bold text-center">BOOST YOUR STATUS VIEWS </h1>
-    <p class="text-center">Create and Download Contacts Easily</p>
+    <h1 class="text-2xl font-bold text-center">BOOST YOUR STATUS VIEWS</h1>
+    <p class="text-center">Submit your contact for verification</p>
   </header>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-blue-50 min-h-screen flex flex-col justify-between">
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 py-6 flex-grow">
 
-  <div class="container mx-auto px-4 py-6">
-    <h1 class="text-3xl font-bold text-blue-600 mb-6">Add Contact</h1>
+    <h1 class="text-3xl font-bold text-blue-600 mb-2">Add Contact</h1>
+    <p class="text-sm text-blue-700 font-semibold mb-6">Contacts added: {{ contacts_count }}</p>
 
     <!-- Messages -->
     {% if messages %}
-      {% for message in messages %}
-        <div class="mb-4 px-4 py-3 rounded-lg text-white 
-                    {% if message.tags == 'success' %} bg-green-500 
-                    {% elif message.tags == 'error' %} bg-red-500 
-                    {% endif %}">
-          {{ message }}
-        </div>
-      {% endfor %}
+      <div id="message-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-xl space-y-2">
+        {% for message in messages %}
+          <div data-message-tag="{{ message.tags }}" class="px-4 py-3 rounded-lg text-white shadow
+            {% if message.tags == 'success' %} bg-green-500
+            {% elif message.tags == 'error' %} bg-red-500
+            {% else %} bg-blue-500
+            {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
     {% endif %}
 
     <!-- Contact Form -->
     <div class="bg-white shadow-lg rounded-xl p-6 mb-8">
-      <form method="post" class="space-y-4">
+      <form id="contact-form" method="post" class="space-y-4">
         {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="text-red-600 text-sm">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
         <div>
           <label class="block text-gray-700 font-semibold">Name</label>
           {{ form.name|add_class:"border rounded-md px-3 py-2 w-full" }}
+          {% if form.name.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ form.name.errors }}</p>
+          {% endif %}
         </div>
+
         <div>
           <label class="block text-gray-700 font-semibold">Phone</label>
           {{ form.phone|add_class:"border rounded-md px-3 py-2 w-full" }}
+          {% if form.phone.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ form.phone.errors }}</p>
+          {% endif %}
         </div>
-        <div>
-          <label class="block text-gray-700 font-semibold">Email</label>
-          {{ form.email|add_class:"border rounded-md px-3 py-2 w-full" }}
-        </div>
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">Add Contact</button>
+
+        <button id="submit-btn" type="submit"
+          class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">
+          Submit Contact
+        </button>
       </form>
     </div>
 
-    <!-- Contact List -->
-    <h2 class="text-2xl font-bold text-blue-600 mb-4">Contact List</h2>
-    <ul class="bg-white shadow-md rounded-xl p-4">
-      {% for contact in contacts %}
-        <li class="border-b py-2">{{ contact.name }} - {{ contact.phone }} - {{ contact.email }}</li>
-      {% empty %}
-        <li class="py-2">No contacts yet.</li>
-      {% endfor %}
-    </ul>
-
-    <!-- Download button (only for admin) -->
     {% if user.is_authenticated and user.is_staff %}
-      <div class="mt-6">
-        <a href="{% url 'download_vcf' %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Download VCF</a>
-      </div>
+      <h2 class="text-2xl font-bold text-blue-600 mb-4">Submitted Contacts</h2>
+      <ul class="bg-white shadow-md rounded-xl p-4">
+        {% for contact in contacts %}
+          <li class="border-b py-2">
+            {{ contact.name }} -- {{ contact.phone }}
+          </li>
+        {% empty %}
+          <li class="py-2 text-gray-500">No contacts yet.</li>
+        {% endfor %}
+      </ul>
     {% endif %}
-  </div>
+
+  </main>
 
   <!-- Footer -->
-  <footer class="bg-blue-700 text-white text-center py-4 mt-10">
-    <p>📞 +250780564825 | 📍 Rwanda, Kigali KN 84st</p>
+  <footer class="bg-blue-700 text-white text-center py-4">
+    <p>Phone: +250780564825 | Rwanda, Kigali KN 84 St</p>
     <p class="mt-2">&copy; ON TIME TECHNOLOGY</p>
   </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.getElementById("contact-form");
+      const submitBtn = document.getElementById("submit-btn");
+      const successMessages = document.querySelectorAll("[data-message-tag='success']");
+
+      if (successMessages.length > 0) {
+        form.querySelectorAll("input, textarea, select").forEach((el) => {
+          el.value = "";
+        });
+      }
+
+      form.addEventListener("submit", function () {
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-70", "cursor-not-allowed");
+        submitBtn.innerHTML = "<span class='inline-flex items-center gap-2'><span class='h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin'></span>Submitting...</span>";
+      });
+
+      const messageContainer = document.getElementById("message-container");
+      if (messageContainer) {
+        setTimeout(function () {
+          messageContainer.classList.add("opacity-0", "transition-opacity", "duration-300");
+          setTimeout(function () {
+            messageContainer.remove();
+          }, 300);
+        }, 3000);
+      }
+    });
+  </script>
+
 </body>
 </html>
